@@ -3,23 +3,23 @@ from typing import Any
 
 class ConfigurationInstance:
     # System-wide configuration instance using a Singleton pattern
-    instance: "ConfigurationInstance | None" = None
-    instance_lock = threading.Lock()
+    _instance: "ConfigurationInstance | None" = None
+    _instance_lock = threading.Lock()
 
     def __new__(cls) -> "ConfigurationInstance":
         # Thread lock is only taken on the first creation,
         # if the instance already exists there will be no lock.
-        if cls.instance is None:
-            with cls.instance_lock:
-                if cls.instance is None:
-                    new_instance = super().__new__(cls)
-                    new_instance.init()
-                    cls.instance = new_instance
-        return cls.instance
+        if cls._instance is None:
+            with cls._instance_lock:
+                if cls._instance is None:
+                    instance = super().__new__(cls)
+                    instance.init()
+                    cls._instance = instance
+        return cls._instance
 
     def init(self) -> None:
         # default configuration settings. Runs exactly once
-        self.settings: dict[str, Any] = {
+        self._settings: dict[str, Any] = {
             "app_name": "Training Platform",
             "environment": "beta",
             # Assessment policy
@@ -32,25 +32,25 @@ class ConfigurationInstance:
                 (0.0, "F")
             ],
             # Enrolment policy
-            "max_registrations_per_course": 500,
+            "max_registrations_per_course": 25,
             "max_active_courses_per_learner": 6,
             # Support policy
             "default_sla_hours": 72
         }
 
-        self.settings_lock = threading.Lock()
+        self._settings_lock = threading.Lock()
 
     def get(self, key: str, default: Any = None):
-        with self.settings_lock:
-            return self.settings.get(key, default)
+        with self._settings_lock:
+            return self._settings.get(key, default)
 
     def set(self, key: str, value: Any):
-        with self.settings_lock:
-            self.settings[key] = value
+        with self._settings_lock:
+            self._settings[key] = value
 
     def get_settings(self):
-        with self.settings_lock:
-            return dict(self.settings)
+        with self._settings_lock:
+            return dict(self._settings)
 
     def get_grade(self, percentage: float):
         for boundary, letter in self.get("grade_boundaries"):
@@ -65,8 +65,8 @@ class ConfigurationInstance:
 #### DEBATE HAVING THIS ####
     def reset(cls):
         # Discard the singleton instance
-        with cls.instance_lock:
-            cls.instance = None
+        with cls._instance_lock:
+            cls._instance = None
 
     def __repr__(self):
         return f"ConfigurationInstance(app_name={self.get('app_name')!r}, singleton=True)"
