@@ -134,7 +134,7 @@ class RegistrationEngine:
 
         # Allow concurent registration
         max_registrations = int(self._config.get("max_registrations_per_course"))
-        cap = min(course.get_capacity(), max_registrations)
+        cap = min(course.capacity(), max_registrations)
         with self._course_locks[code]:
             enrolled = self._enrolled[code]
 

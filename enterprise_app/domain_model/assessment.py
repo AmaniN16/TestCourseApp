@@ -35,6 +35,13 @@ class AssessmentResult:
 
 class Assessment:
     def __init__(self, registration: Registration, assessment_type: AssessmentType, max_score: float = 100.0, title: str = "", assessment_id: str | None = None):
+        if not isinstance(registration, Registration):
+            raise ValueError("registration must be a Registration instance")
+        if not isinstance(assessment_type, AssessmentType):
+            raise ValueError("assessment type must be an AssessmentType instance")
+        if max_score <= 0:
+            raise ValueError("max score must be positive")
+        
         self._id = assessment_id or f"ASM-({uuid.uuid4().hex[:10].upper()})"
         self._registration = registration
         self._assessment_type = assessment_type

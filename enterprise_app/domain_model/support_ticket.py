@@ -34,13 +34,11 @@ class SupportTicket(ABC):
             raise ValueError("learner must be a Learner instance")
         if not subject or not subject.strip():
             raise ValueError("subject must not be empty")
-        if not description or not description.strip():
-            raise ValueError("description must not be empty")
 
         self.id = ticket_id or f"T-{uuid.uuid4().hex[:10].upper()}"
         self.learner = learner
         self.subject = subject.strip()
-        self.description = description.strip()
+        self._description = description.strip() if description  else None
         self._priority = priority or self.default_priority
         self.status = TicketStatus.OPEN
         self.created_at = datetime.now()
@@ -80,7 +78,7 @@ class SupportTicket(ABC):
         return self.subject
 
     def get_description(self):
-        return self.description
+        return self._description
 
     @property
     def priority(self) -> TicketPriority:

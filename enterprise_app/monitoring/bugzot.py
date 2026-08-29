@@ -54,13 +54,13 @@ class Bugzot:
         return event
 
     def record_validation_error(self, message: str, **context: Any) -> MonitoringEvent:
-        self.record_event(EventCategory.VALIDATION_ERROR, EventSeverity.WARNING, message, **context)
+        return self.record_event(EventCategory.VALIDATION_ERROR, EventSeverity.WARNING, message, **context)
 
     def record_duplicate_registration(self, message: str, **context: Any) -> MonitoringEvent:
-        self.record_event(EventCategory.DUPLICATE_REGISTRATION, EventSeverity.WARNING, message, **context)
+        return self.record_event(EventCategory.DUPLICATE_REGISTRATION, EventSeverity.WARNING, message, **context)
 
     def record_capacity_error(self, message: str, **context: Any) -> MonitoringEvent:
-        self.record_event(EventCategory.CAPACITY_ERROR, EventSeverity.WARNING, message, **context)
+        return self.record_event(EventCategory.CAPACITY_ERROR, EventSeverity.WARNING, message, **context)
 
     def record_application_error(self, message: str, **context: Any) -> MonitoringEvent:
         return self.record_event(EventCategory.APPLICATION_ERROR, EventSeverity.ERROR, message, **context)

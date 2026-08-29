@@ -23,7 +23,7 @@ class TicketFactory:
     }
 
     @classmethod
-    def create(cls, ticket_category: TicketCategory, learner: Learner, subject: str, description: str, priority: TicketPriority | None = None) -> SupportTicket:
+    def create(cls, ticket_category: TicketCategory, learner: Learner, subject: str, description: str | None = None, priority: TicketPriority | None = None) -> SupportTicket:
         resolved = cls._resolve_category(ticket_category)
         ticket_cls = cls._registry[resolved]
         return ticket_cls(

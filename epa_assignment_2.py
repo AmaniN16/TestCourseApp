@@ -52,7 +52,7 @@ def demo_concurrency():
     learners = make_learners(50)
     requests = [RegistrationRequest(l, "ENG101") for l in learners]
 
-    print(f"Simulating {len(requests)} learners registering at the same time for {course.get_capacity()} seats...")
+    print(f"Simulating {len(requests)} learners registering at the same time for {course.capacity()} seats...")
     summary = engine.concurrently_process_request(requests, max_workers=16)
 
     confirmed = len(summary.successful)
@@ -61,7 +61,7 @@ def demo_concurrency():
     print(f"Rejected (course full): {full_courses}")
     print(f"Actual enrolment count: {engine.enrolment_count('ENG101')}")
 
-    print(f"Is course over/under-filled?: {confirmed == course.get_capacity()}")
+    print(f"Is course over/under-filled?: {confirmed == course.capacity()}")
     unique_learners = {r.registration.learner.get_id() for r in summary.successful}
     print(f"Are there only unique learners (no duplicates)?: {len(unique_learners) == confirmed}")
 

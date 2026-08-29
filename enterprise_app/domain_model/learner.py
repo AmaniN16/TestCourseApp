@@ -21,10 +21,10 @@ class Learner:
 
     def __init__(self, first_name: str, last_name: str, email: str, phone: str, date_of_birth: date | None = None, learner_id: str | None = None):
         self.id= learner_id or f"LNR-{uuid.uuid4().hex[:10].upper()}"
-        self.first_name = first_name
-        self.last_name = last_name
-        self.email = email
-        self.phone = phone
+        self._first_name = first_name
+        self._last_name = last_name
+        self._email = email
+        self._phone = phone
         self.date_of_birth = date_of_birth
         self.status = LearnerStatus.ACTIVE
         self.created_at = datetime.now()
@@ -33,31 +33,39 @@ class Learner:
     def get_id(self):
         return self.id
 
-    def get_first_name(self):
-        return self.first_name
+    @property
+    def first_name(self):
+        return self._first_name
 
-    def set_first_name(self, value: str):
-        self.first_name = self.require_non_empty(value, "first_name")
+    @first_name.setter
+    def first_name(self, value: str):
+        self._first_name = self.require_non_empty(value, "first_name")
 
-    def get_last_name(self):
-        return self.last_name
+    @property
+    def last_name(self):
+        return self._last_name
 
-    def set_last_name(self, value: str):
-        self.last_name = self.require_non_empty(value, "last_name")
+    @last_name.setter
+    def last_name(self, value: str):
+        self._last_name = self.require_non_empty(value, "last_name")
 
-    def get_email(self):
-        return self.email
+    @property
+    def email(self):
+        return self._email
 
-    def set_email(self, value: str):
+    @email.setter
+    def email(self, value: str):
         value = (value or "").strip().lower()
         if not EMAIL_REGEX.match(value):
             raise ValueError(f"Invalid email address: {value!r}")
-        self.email = value
+        self._email = value
 
-    def get_phone(self):
-        return self.phone
+    @property
+    def phone(self):
+        return self._phone
 
-    def set_phone(self, value: str):
+    @phone.setter
+    def phone(self, value: str):
         chars_to_scrub = " -()"
         cleaned = ""
         for c in chars_to_scrub:
@@ -66,7 +74,7 @@ class Learner:
         if not PHONE_REGEX.match(cleaned):
             raise ValueError(f"Invalid phone number: {value!r}")
 
-        self.phone = cleaned
+        self._phone = cleaned
 
     def get_status(self):
         return self.status
@@ -77,7 +85,7 @@ class Learner:
     # Learner behavior
     @property
     def full_name(self):
-        return f"{self.first_name} {self.last_name}"
+        return f"{self._first_name} {self._last_name}"
 
     def activate_learner(self):
         self.status = LearnerStatus.ACTIVE
@@ -107,5 +115,5 @@ class Learner:
     def __repr__(self):
         return (
             f"Learner(id={self.id!r}, name={self.full_name!r}, "
-            f"email={self.email!r}, status={self.status.value!r})"
+            f"email={self._email!r}, status={self.status.value!r})"
         )
