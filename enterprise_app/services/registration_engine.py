@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from enum import Enum
@@ -11,6 +12,7 @@ from ..settings.configuration import ConfigurationInstance
 from ..domain_model.course import Course
 from ..domain_model.learner import Learner
 from ..domain_model.registration import Registration
+from ..monitoring import Bugzot, EventCategory, EventSeverity
 
 class RegistrationOutcome(Enum):
     # The possible results of a single registration requesr
@@ -75,7 +77,7 @@ class RegistrationSummary:
         return "\n".join(lines)
 
 class RegistrationEngine:
-    def __init__(self, courses: Iterable[Course]):
+    def __init__(self, courses: Iterable[Course], monitor: Bugzot):
         self._courses: dict[str, Course] = {}
         self._enrolled: dict[str, set[str]] = {}
         self._course_locks: dict[str, threading.Lock] = {}
@@ -88,6 +90,8 @@ class RegistrationEngine:
         self._registrations = {}
         self._registry_lock = threading.Lock()
         self._config = ConfigurationInstance()
+        # Bugzot monitoring system
+        self._monitor = monitor
 
     def enrolment_count(self, course_code: str):
         code = course_code.strip().upper()
@@ -99,10 +103,22 @@ class RegistrationEngine:
             return tuple(self._registrations.values())
 
     def process_request(self, request: RegistrationRequest):
+        start = time.perf_counter()
         try:
-            return self._process_request(request)
+            result = self._process_request(request)
         except Exception:
-            return RegistrationResult(request, RegistrationOutcome.ERROR, f"Unexpected error: {traceback.format_exc()}")
+            result = RegistrationResult(request, RegistrationOutcome.ERROR, f"Unexpected error: {traceback.format_exc()}")
+        elapsed_time = (time.perf_counter() - start) * 1000.0
+
+        if self._monitor is not None:
+            self._monitor.record_transaction(
+                "process_registration",
+                elapsed_time,
+                result.outcome is RegistrationOutcome.ERROR,
+                result.outcome.value
+            )
+            self._record_outcome_event(result)
+        return result
 
     def _process_request(self, request: RegistrationRequest):
         code = request.course_code.strip().upper()
@@ -150,3 +166,20 @@ class RegistrationEngine:
                 results.append(future.result())
 
         return RegistrationSummary(results)
+
+    def _record_outcome_event(self, result: RegistrationResult):
+        assert self._monitor is not None
+        outcome = result.outcome
+        learner_id = result.request.learner.get_id()
+        course = result.request.course_code
+
+        if outcome is RegistrationOutcome.INVALID_LEARNER:
+            self._monitor.record_validation_error(result.message, learner=learner_id, course=course)
+        elif outcome is RegistrationOutcome.DUPLICATE:
+            self._monitor.record_duplicate_registration(result.message, learner=learner_id, course=course)
+        elif outcome is RegistrationOutcome.COURSE_FULL:
+            self._monitor.record_capacity_error(result.message, learner=learner_id, course=course)
+        elif outcome is RegistrationOutcome.UNKNOWN_COURSE:
+            self._monitor.record_event(EventCategory.UNKNOWN_COURSE, EventSeverity.WARNING, result.message, learner=learner_id, course=course)
+        elif outcome is RegistrationOutcome.ERROR:
+            self._monitor.record_application_error(result.message, learner=learner_id, course=course)
