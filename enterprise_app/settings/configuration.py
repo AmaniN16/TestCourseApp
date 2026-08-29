@@ -1,3 +1,5 @@
+from __future__ import annotations 
+
 import threading
 from typing import Any
 
@@ -61,8 +63,7 @@ class ConfigurationInstance:
     def is_passing(self, percentage: float):
         return percentage >= self.get("pass_mark")
 
-
-#### DEBATE HAVING THIS ####
+    @classmethod
     def reset(cls):
         # Discard the singleton instance
         with cls._instance_lock:

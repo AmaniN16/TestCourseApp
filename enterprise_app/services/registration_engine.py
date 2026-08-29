@@ -77,7 +77,7 @@ class RegistrationSummary:
         return "\n".join(lines)
 
 class RegistrationEngine:
-    def __init__(self, courses: Iterable[Course], monitor: Bugzot):
+    def __init__(self, courses: Iterable[Course], monitor: Bugzot | None = None):
         self._courses: dict[str, Course] = {}
         self._enrolled: dict[str, set[str]] = {}
         self._course_locks: dict[str, threading.Lock] = {}

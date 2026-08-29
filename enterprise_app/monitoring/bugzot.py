@@ -32,7 +32,7 @@ class _OperationStats:
         return self.total_time / self.count if self.count else 0.0
 
 class Bugzot:
-    def __init__(self, source: str = "training_platform"):
+    def __init__(self, source: str = "enterprise_app"):
         self._default_source = source
         self._lock = threading.Lock()
         self._events: list[MonitoringEvent] = []
